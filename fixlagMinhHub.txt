@@ -1,0 +1,222 @@
+-- ⚡ MinhHub FPS (Thu gọn/Mở rộng + FPS Buff + Anti Shake)
+-- Made by MinhXhub
+
+-- ✅ Hàm FPS Buff
+local function FPSBoost(enable)
+    if enable then
+        settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
+        local Lighting = game:GetService("Lighting")
+        Lighting.GlobalShadows = false
+        Lighting.FogEnd = 9e9
+        Lighting.Brightness = 1
+        Lighting.Technology = Enum.Technology.Compatibility
+
+        for _, v in pairs(Lighting:GetChildren()) do
+            if v:IsA("BlurEffect") or v:IsA("SunRaysEffect") or v:IsA("BloomEffect") 
+            or v:IsA("ColorCorrectionEffect") or v:IsA("DepthOfFieldEffect") then
+                v.Enabled = false
+            end
+        end
+
+        for _, obj in pairs(game:GetService("Workspace"):GetDescendants()) do
+            if obj:IsA("BasePart") then
+                obj.Material = Enum.Material.Plastic
+                obj.Reflectance = 0
+            elseif obj:IsA("Decal") or obj:IsA("Texture") then
+                obj.Transparency = 1
+            elseif obj:IsA("ParticleEmitter") or obj:IsA("Trail") then
+                obj.Enabled = false
+            end
+        end
+
+        for _, s in pairs(game:GetDescendants()) do
+            if s:IsA("Sound") then
+                s.Volume = 0
+            end
+        end
+
+        if game:GetService("Workspace"):FindFirstChild("Terrain") then
+            local Terrain = game:GetService("Workspace").Terrain
+            Terrain.WaterWaveSize = 0
+            Terrain.WaterWaveSpeed = 0
+            Terrain.WaterReflectance = 0
+            Terrain.WaterTransparency = 0
+        end
+
+        print("✅ FPS Buff Enabled")
+    else
+        settings().Rendering.QualityLevel = Enum.QualityLevel.Automatic
+        game:GetService("Lighting").GlobalShadows = true
+        print("❌ FPS Buff Disabled")
+    end
+end
+
+-- ✅ Hàm Anti Shake
+local antiShakeConnection
+local function AntiShake(enable)
+    local lp = game:GetService("Players").LocalPlayer
+    if enable then
+        antiShakeConnection = game:GetService("RunService").RenderStepped:Connect(function()
+            if lp and lp.Character and lp.Character:FindFirstChild("Humanoid") then
+                lp.Character.Humanoid.CameraOffset = Vector3.new(0,0,0)
+            end
+        end)
+        print("✅ Anti Shake Enabled")
+    else
+        if antiShakeConnection then
+            antiShakeConnection:Disconnect()
+            antiShakeConnection = nil
+        end
+        print("❌ Anti Shake Disabled")
+    end
+end
+
+-- ✅ GUI
+local ScreenGui = Instance.new("ScreenGui", game:GetService("CoreGui"))
+ScreenGui.Name = "MinhHub_FPS"
+
+-- Frame chính
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 220, 0, 170)
+MainFrame.Position = UDim2.new(0.05, 0, 0.1, 0)
+MainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+MainFrame.BorderSizePixel = 2
+MainFrame.Parent = ScreenGui
+MainFrame.Active = true
+MainFrame.Draggable = true
+
+local UICorner = Instance.new("UICorner", MainFrame)
+UICorner.CornerRadius = UDim.new(0, 12)
+
+-- Tiêu đề + nút thu gọn
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -30, 0, 25)
+Title.Position = UDim2.new(0, 5, 0, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "⚡ MinhHub FPS"
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 20
+Title.TextColor3 = Color3.fromRGB(0, 200, 255)
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = MainFrame
+
+local CollapseButton = Instance.new("TextButton")
+CollapseButton.Size = UDim2.new(0, 25, 0, 25)
+CollapseButton.Position = UDim2.new(1, -30, 0, 0)
+CollapseButton.Text = "-"
+CollapseButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+CollapseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+CollapseButton.Parent = MainFrame
+
+local collapseCorner = Instance.new("UICorner", CollapseButton)
+collapseCorner.CornerRadius = UDim.new(0, 6)
+
+-- Nút FPS Buff
+local FPSButton = Instance.new("TextButton")
+FPSButton.Size = UDim2.new(0, 200, 0, 40)
+FPSButton.Position = UDim2.new(0.5, 0, 0, 40)
+FPSButton.AnchorPoint = Vector2.new(0.5, 0)
+FPSButton.Text = "⚡ FPS Buff: OFF"
+FPSButton.BackgroundColor3 = Color3.fromRGB(170, 0, 0)
+FPSButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+FPSButton.TextScaled = true
+FPSButton.Parent = MainFrame
+
+local btnCorner1 = Instance.new("UICorner", FPSButton)
+btnCorner1.CornerRadius = UDim.new(0, 10)
+
+-- Nút Anti Shake
+local ShakeButton = Instance.new("TextButton")
+ShakeButton.Size = UDim2.new(0, 200, 0, 40)
+ShakeButton.Position = UDim2.new(0.5, 0, 0, 85)
+ShakeButton.AnchorPoint = Vector2.new(0.5, 0)
+ShakeButton.Text = "🎥 Anti Shake: OFF"
+ShakeButton.BackgroundColor3 = Color3.fromRGB(170, 0, 0)
+ShakeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+ShakeButton.TextScaled = true
+ShakeButton.Parent = MainFrame
+
+local btnCorner2 = Instance.new("UICorner", ShakeButton)
+btnCorner2.CornerRadius = UDim.new(0, 10)
+
+-- FPS Label
+local FPSLabel = Instance.new("TextLabel")
+FPSLabel.Size = UDim2.new(1, -10, 0, 25)
+FPSLabel.Position = UDim2.new(0, 5, 1, -30)
+FPSLabel.BackgroundTransparency = 1
+FPSLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+FPSLabel.TextScaled = true
+FPSLabel.Font = Enum.Font.Code
+FPSLabel.Text = "FPS: ..."
+FPSLabel.Parent = MainFrame
+
+-- FPS Counter
+local RunService = game:GetService("RunService")
+local fps, frames, lastTime = 0, 0, tick()
+RunService.RenderStepped:Connect(function()
+    frames = frames + 1
+    if tick() - lastTime >= 1 then
+        fps = frames
+        frames = 0
+        lastTime = tick()
+        FPSLabel.Text = "FPS: "..fps
+        if fps < 30 then
+            FPSLabel.TextColor3 = Color3.fromRGB(255,0,0)
+        elseif fps < 50 then
+            FPSLabel.TextColor3 = Color3.fromRGB(255,255,0)
+        else
+            FPSLabel.TextColor3 = Color3.fromRGB(0,255,0)
+        end
+    end
+end)
+
+-- ✅ Toggle FPS Buff
+local fpsEnabled = false
+FPSButton.MouseButton1Click:Connect(function()
+    fpsEnabled = not fpsEnabled
+    FPSBoost(fpsEnabled)
+    if fpsEnabled then
+        FPSButton.Text = "⚡ FPS Buff: ON"
+        FPSButton.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
+    else
+        FPSButton.Text = "⚡ FPS Buff: OFF"
+        FPSButton.BackgroundColor3 = Color3.fromRGB(170, 0, 0)
+    end
+end)
+
+-- ✅ Toggle Anti Shake
+local shakeEnabled = false
+ShakeButton.MouseButton1Click:Connect(function()
+    shakeEnabled = not shakeEnabled
+    AntiShake(shakeEnabled)
+    if shakeEnabled then
+        ShakeButton.Text = "🎥 Anti Shake: ON"
+        ShakeButton.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
+    else
+        ShakeButton.Text = "🎥 Anti Shake: OFF"
+        ShakeButton.BackgroundColor3 = Color3.fromRGB(170, 0, 0)
+    end
+end)
+
+-- ✅ Thu gọn / Mở rộng
+local collapsed = false
+CollapseButton.MouseButton1Click:Connect(function()
+    collapsed = not collapsed
+    if collapsed then
+        -- Thu gọn chỉ còn 1 khối nhỏ
+        FPSButton.Visible = false
+        ShakeButton.Visible = false
+        FPSLabel.Visible = false
+        CollapseButton.Text = "+"
+        MainFrame.Size = UDim2.new(0, 100, 0, 30)
+        Title.Text = "⚡ MinhHub"
+    else
+        -- Mở rộng lại
+        FPSButton.Visible = true
+        ShakeButton.Visible = true
+        FPSLabel.Visible = true
+        CollapseButton.Text = "-"
+        MainFrame.Size = UDim2.new(0, 220, 0, 170)
+        Title.Text = "⚡ MinhHub FPS"
+    end
+end)
